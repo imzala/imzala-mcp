@@ -20,7 +20,7 @@
 | `toplu_sozlesme_gonder` | Aynı şablondan birden çok alıcıya ayrı sözleşme (kredi harcar) | `demands:write` |
 | `hatirlatma_gonder` | İmzalamamış taraflara gerçek SMS ve e-posta hatırlatması | `demands:write` |
 | `sozlesme_iptal` | Bekleyen sözleşmeyi iptal eder (geri alınamaz) | `demands:write` |
-| `sozlesme_sil` | Tamamlanmamış sözleşmeyi kalıcı olarak siler (geri alınamaz) | `demands:write` |
+| `sozlesme_sil` | Tamamlanmamış sözleşmeyi, bağlı belge taleplerini ve toplanan belgeleri kalıcı olarak siler (geri alınamaz) | `demands:write` |
 | `sozlesme_takip_no_guncelle` | Sözleşmenin takip numarasını (`external_ref`) değiştirir ya da temizler | `demands:write` |
 | `kisi_ekle` | Rehbere kişi ekler | `contacts:write` |
 
@@ -434,6 +434,14 @@ Bu not hukuki danışmanlık değildir; belirli bir amaç için kullanmadan önc
 ---
 
 ## Sürüm notları
+
+### 1.18.10
+
+- İmzala API 1.18.10 ile uyumlu; uç ve şema değişmedi, yalnız açıklamalar güncellendi.
+- `sozlesme_sil` açıklaması: sözleşmeye bağlı belge talepleri, bağlantıları, taraflardan toplanan belgeler ve kimlik belgesi kopyaları da kalıcı olarak silinir.
+- `sozlesme_audit` yeni `REJECTION_REOPENED` olayını Türkçe gösterir: reddedilen sözleşme aynı metinle yeniden imzaya gönderildi, önceki ret kaydı yerinde kalır.
+
+Önceki sürümlerle uyumludur; araç girdileri değişmedi.
 
 ### 1.18.0
 

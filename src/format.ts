@@ -892,6 +892,8 @@ const AUDIT_EVENT_TR: Record<string, string> = {
   DOCUMENT_APPROVED: 'Yüklenen belge kabul edildi',
   DOCUMENT_REJECTED: 'Yüklenen belge kabul edilmedi',
   DOCUMENT_NOTICE_SENT: 'Belge kararı bildirimi tarafa gönderildi (sağlayıcıya iletildi, teslim bilgisi değildir)',
+  // API 1.18.10: reddedilen sözleşme aynı metinle yeniden imzaya açıldı.
+  REJECTION_REOPENED: 'Reddedilen sözleşme aynı metinle yeniden imzaya gönderildi (önceki ret kaydı yerinde kalır)',
 };
 
 /**
