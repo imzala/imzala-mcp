@@ -332,6 +332,8 @@ export interface Contact {
   job_title: string | null;
   company_id: string | null;
   company: { id: string; name: string | null } | null;
+  /** API 1.18.12+: kişinin bağlı olduğu tüm şirketler (salt okunur, ana önce). Eski API'de yok. */
+  companies?: Array<{ id: string; name: string; job_title: string | null; is_primary: boolean }>;
   notes: string | null;
   address_country: string | null;
   address_city: string | null;

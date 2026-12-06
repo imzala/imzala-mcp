@@ -50,6 +50,28 @@ describe('formatContactList', () => {
     expect(out).not.toMatch(/kimlik|T\.?C\.?/i);
   });
 
+  test('çok şirketli kişi: ana şirket bir kez, diğer şirketler görevleriyle (API 1.18.12 companies[])', () => {
+    const multi = {
+      contacts: [{
+        ...LIST.contacts[0],
+        companies: [
+          { id: 'co1', name: 'Acme A.Ş.', job_title: 'Genel Müdür', is_primary: true },
+          { id: 'co2', name: 'Beta Ltd', job_title: 'Danışman', is_primary: false },
+          { id: 'co3', name: 'Gama A.Ş.', job_title: null, is_primary: false },
+        ],
+      }],
+      total: 1, page: 1, limit: 20,
+    };
+    const out = formatContactList(multi as never);
+    expect(out).toContain('Diğer şirketler: Beta Ltd (Danışman), Gama A.Ş.');
+    expect(out.split('Acme A.Ş.').length - 1).toBe(1);
+  });
+
+  test('companies alanı olmayan eski yanıt aynı biçimde basılır', () => {
+    const out = formatContactList(LIST as never);
+    expect(out).not.toContain('Diğer şirketler');
+  });
+
   test('empty list', () => {
     const out = formatContactList({ contacts: [], total: 0, page: 1, limit: 20 } as never);
     expect(out).toContain('Hiç kişi bulunamadı');

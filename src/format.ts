@@ -828,8 +828,13 @@ function formatContactLine(c: Contact): string {
   if (c.phone) bits.push(c.phone);
   if (c.job_title) bits.push(c.job_title);
   if (c.company?.name) bits.push(c.company.name);
+  // Ana şirket yukarıda `company` ile basıldı; burada yalnız diğer bağlar.
+  const others = (c.companies ?? []).filter((co) => !co.is_primary && co.id !== c.company_id);
+  const otherText = others.length
+    ? `; Diğer şirketler: ${others.map((co) => (co.job_title ? `${co.name} (${co.job_title})` : co.name)).join(', ')}`
+    : '';
   const suffix = bits.length ? `: ${bits.join(', ')}` : '';
-  return `${name} [${c.id}]${suffix}`;
+  return `${name} [${c.id}]${suffix}${otherText}`;
 }
 
 /**
