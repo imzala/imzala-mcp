@@ -5,11 +5,11 @@
 openapi: 3.1.0
 info:
   title: imzala External API
-  version: 1.18.13
+  version: 1.19.1
   description: |
     imzala.org dış API'si — şablondan sözleşme oluşturma ve takip.
 
-    **Sürüm:** 1.18.12 · **Son güncelleme:** 2026-12-06
+    **Sürüm:** 1.19.1 · **Son güncelleme:** 2026-12-09
 
     ## Auth
     Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -1187,6 +1187,16 @@ paths:
                               type: string
                               format: date-time
                               nullable: true
+                            template_id:
+                              type: string
+                              format: uuid
+                              nullable: true
+                              description: >
+                                Sözleşmenin oluşturulduğu şablonun kimliği. Şablonsuz sözleşmede
+                                `null`.
+
+                                Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan
+                                bulunmaz.
                             parties_total:
                               type: integer
                             parties_signed:
@@ -7578,6 +7588,36 @@ components:
           type: string
           format: date-time
           nullable: true
+        template_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Sözleşmenin oluşturulduğu şablonun kimliği. Şablonsuz sözleşmede `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        template_version:
+          type: integer
+          nullable: true
+          description: |
+            Sözleşme oluşturulurken şablonun sürüm numarası. Bilinmiyorsa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        update_of_demand_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Bu sözleşme başka bir sözleşmenin güncellenen belgeleri için açıldıysa,
+            doğrudan kaynak aldığı sözleşmenin kimliği; değilse `null`.
+            Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda `null` döner.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        update_root_demand_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Güncelleme zincirinin ilk sözleşmesinin kimliği; zincirde değilse `null`.
+            Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda `null` döner.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
         contract_numbers:
           type: array
           items:
@@ -7617,6 +7657,38 @@ components:
           items:
             type: string
             format: uuid
+        template_document_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Belgenin türediği şablon belgesinin kimliği; şablondan gelmeyen belgede `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        version:
+          type: integer
+          nullable: true
+          description: |
+            Bu sözleşmedeki belgenin, şablon belgesinin hangi sürümünden türediği.
+            Bilinmiyorsa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        current_version:
+          type: integer
+          nullable: true
+          description: |
+            Şablon belgesinin şu anki sürümü; belge şablondan kaldırıldıysa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        latest_completed_version:
+          type: integer
+          nullable: true
+          description: |
+            Bu belgenin sözleşme zincirinde tamamlanmış (imzalanmış) en yüksek sürümü;
+            bilinmiyorsa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        update_available:
+          type: boolean
+          description: |
+            `current_version`, `latest_completed_version` değerinden büyükse `true`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
         progress:
           $ref: '#/components/schemas/DocumentProgress'
         sealing:

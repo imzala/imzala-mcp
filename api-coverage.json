@@ -1,6 +1,6 @@
 {
-  "specVersion": "1.18.13",
-  "specSha256": "22c4cbf761778080e26f5a06d21e81fa1da79d1964ce03ccfc7f8c25d653908a",
+  "specVersion": "1.19.1",
+  "specSha256": "0d83dce2cfe115921a78f8f34fcebe9d66a19ac7ef42efbf5479c962b64436ba",
   "operations": {
     "GET /api/v1/templates": {
       "tool": "sablonlarim"
