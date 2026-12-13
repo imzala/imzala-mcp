@@ -5,11 +5,11 @@
 openapi: 3.1.0
 info:
   title: imzala External API
-  version: 1.18.10
+  version: 1.19.5
   description: |
-    imzala.org dış API'si — şablondan sözleşme oluşturma ve takip.
+    imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-    **Sürüm:** 1.18.10 · **Son güncelleme:** 2026-12-04
+    **Sürüm:** 1.19.5 · **Son güncelleme:** 2026-12-13
 
     ## Auth
     Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -26,9 +26,9 @@ info:
     ## Multi-Party Variables (parti-bazlı ve ortak field'lar)
     `POST /api/v1/demands` payload'ında iki tip "variables" alanı vardır:
 
-    - `party_mapping[i].variables` — **bu partiye ait** field'lar
+    - `party_mapping[i].variables`: **bu partiye ait** field'lar
       (örn. Kira sözleşmesinde Kiraya Veren'in `address`, `iban` field'ları)
-    - `variables` (root) — **partilerden bağımsız** field'lar
+    - `variables` (root): **partilerden bağımsız** field'lar
       (örn. `kira_baslangic_tarihi`, `kira_bedeli`)
 
     Resolution sırası:
@@ -43,7 +43,7 @@ info:
     ## Sessiz Başarısızlık Yok
     `POST /api/v1/demands` cevabında `variables_ignored` array'ı, gönderdiğiniz
     ama şablonda eşleşmeyen slug'ları listeler. Boş olmadığında yazım hatası
-    yapmışsınız demektir — log'ta veya dashboard'da kontrol edin.
+    yapmışsınız demektir: log'ta veya dashboard'da kontrol edin.
 
     ## Onaylayan (onay adımı)
     Şablonda bir taraf **Onaylayan** olarak işaretlenmişse, o şablondan
@@ -137,7 +137,7 @@ info:
     ## Hatırlatma Sistemi
     İmzalanmamış taraflara hatırlatma SMS/e-posta'sı **iki yolla** gönderilir:
 
-    **1. Otomatik (scheduled) hatırlatmalar — şablona/sözleşmeye gömülü**
+    **1. Otomatik (scheduled) hatırlatmalar: şablona/sözleşmeye gömülü**
 
     Şablon (Template) seviyesinde `reminder_settings` (interval saatleri,
     max sayısı, kanallar) tanımlayabilirsiniz. Şablondan demand oluştururken
@@ -151,7 +151,7 @@ info:
       ezer, sadece bu demand'a uygulanır)
     - Default: `{enabled: true, intervals_hours: [48], max_reminders: 1, channels: ["email"]}`
 
-    **2. Manuel (anlık) hatırlatma — tetikleme endpoint'i**
+    **2. Manuel (anlık) hatırlatma: tetikleme endpoint'i**
 
     `POST /api/v1/demands/{id}/reminders` ile **şu an** SMS/e-posta hatırlatması
     gönderebilirsiniz. Anti-spam: Aynı sözleşme için son hatırlatmadan 5 dakika
@@ -171,7 +171,7 @@ info:
       `skipped` olarak `reason: "party_not_eligible"` ile döner.
 
     ```bash
-    # Default — SMS + e-posta birlikte (parti eligibility'sine göre)
+    # Default: SMS + e-posta birlikte (parti eligibility'sine göre)
     curl -X POST https://api-prd.imzala.org/api/v1/demands/<demand_id>/reminders \
       -H "X-API-Key: imz_..." \
       -H "Content-Type: application/json" -d '{}'
@@ -224,7 +224,7 @@ info:
     Content-Type: application/json
     User-Agent: Imzala-Webhook/1.0
     X-Imzala-Event: <olay tipi, örn. demand.completed>
-    X-Imzala-Delivery: <delivery UUID — idempotency key>
+    X-Imzala-Delivery: <delivery UUID: idempotency key>
     X-Imzala-Signature-256: sha256=<HMAC-SHA256 hex>
     ```
 
@@ -240,14 +240,14 @@ info:
     }
     ```
 
-    - `id` — `evt_<32-hex>`. Idempotency için kullanın (DB'de unique key).
+    - `id`: `evt_<32-hex>`. Idempotency için kullanın (DB'de unique key).
     - `type`: yukarıdaki 12 olay tipinden biri (lowercase).
-    - `created_at` — olay zamanı (ISO 8601 UTC).
-    - `data` — her olaya özel (aşağıda her olay için ayrı şema).
+    - `created_at`: olay zamanı (ISO 8601 UTC).
+    - `data`: her olaya özel (aşağıda her olay için ayrı şema).
 
     ### İmza doğrulama (HMAC-SHA256)
     Webhook oluşturduğunuzda dashboard size `whsec_<64-hex>` formatında bir
-    secret döner — **sadece bir kez gösterilir**, güvenli yere kaydedin.
+    secret döner: **sadece bir kez gösterilir**, güvenli yere kaydedin.
 
     Her isteğin ham gövdesi (body) bu secret ile HMAC-SHA256 imzalanır ve
     `X-Imzala-Signature-256: sha256=<hex>` header'ında gönderilir. Doğrulama
@@ -283,8 +283,8 @@ info:
     > framework (Express, FastAPI vs.) "raw body" middleware'i sağlar.
 
     ### Yeniden deneme politikası
-    - **Başarı:** HTTP 2xx — delivery `SENT` olarak işaretlenir.
-    - **Başarısızlık:** 2xx dışı veya bağlantı hatası — yeniden denenir.
+    - **Başarı:** HTTP 2xx: delivery `SENT` olarak işaretlenir.
+    - **Başarısızlık:** 2xx dışı veya bağlantı hatası: yeniden denenir.
     - **Per-attempt timeout:** 10 saniye (yapılandırılabilir env: `WEBHOOK_TIMEOUT_MS`).
     - **Maksimum deneme:** 6 (ilk + 5 retry).
     - **Backoff (exponential):** 30s → 2dk → 10dk → 30dk → 2sa.
@@ -335,7 +335,7 @@ info:
     2. İmzayı **timing-safe compare** ile doğrula (string equality değil).
     3. 10sn'den hızlı 2xx dön; ağır işi kuyruğa at.
     4. `_backfill: true` payload'larda side-effect'leri atla.
-    5. `X-Imzala-Delivery` UUID'sini log'la — destek talebinde bizimkiyle
+    5. `X-Imzala-Delivery` UUID'sini log'la: destek talebinde bizimkiyle
        eşleşmesini kolaylaştırır.
     6. HTTPS endpoint kullan; secret'i env var'da sakla, koda gömme.
   contact:
@@ -920,7 +920,7 @@ paths:
                         example: DRAFT_UNDISPATCHED
         '403':
           description: |
-            **SMS_CUSTOMIZATION_NOT_ALLOWED** — Body'de `sms_content` alanı dolu
+            **SMS_CUSTOMIZATION_NOT_ALLOWED**: Body'de `sms_content` alanı dolu
             gönderildi ama çağıran organizasyon PRO/ENTERPRISE planda değil veya
             kendi SMS sağlayıcı config'i (sender_name dolu) yok. `sms_content`
             alanını çıkarın veya planınızı yükseltip kendi SMS sağlayıcınızı tanımlayın.
@@ -956,7 +956,7 @@ paths:
           description: |
             Altı ayrı kod döner.
 
-            `IDEMPOTENCY_KEY_REUSED` — aynı `Idempotency-Key` daha önce FARKLI
+            `IDEMPOTENCY_KEY_REUSED`: aynı `Idempotency-Key` daha önce FARKLI
             bir içerikle kullanıldı. Sessizce eski sözleşmeyi döndürmek
             "gönderdim sandım" kazası üretirdi; yeni sözleşme için yeni anahtar
             gönderin. Gövdede eski sözleşmenin `demand_id` alanı döner.
@@ -967,7 +967,7 @@ paths:
             `demand_id` ile durumu sorgulayın; yeni bir anahtarla körlemesine
             tekrar denemek ikinci bir sözleşme oluşturur.
 
-            `DUPLICATE_SUSPECTED` — idempotency anahtarı GÖNDERİLMEDİ ve aynı
+            `DUPLICATE_SUSPECTED`: idempotency anahtarı GÖNDERİLMEDİ ve aynı
             API anahtarı son 10 dakika içinde aynı içeriği (aynı belge/şablon +
             aynı taraf kümesi) zaten gönderdi. Gövdede mevcut sözleşmenin
             `demand_id` alanı döner. Kasten tekrarlamak için `force` gönderin.
@@ -1067,7 +1067,7 @@ paths:
         Workspace + rol farkındalıklı sözleşme listesi. KVKK veri minimizasyonu:
         yalnızca sözleşme başlığı/durumu + imzacı SAYILARI döner (`parties_total`,
         `parties_signed`). Taraf adı/e-posta/telefon ve ham IP/cihaz/TC/konum HİÇ
-        döndürülmez — taraf detayı için `GET /demands/{id}`.
+        döndürülmez: taraf detayı için `GET /demands/{id}`.
       parameters:
         - name: status
           in: query
@@ -1187,6 +1187,16 @@ paths:
                               type: string
                               format: date-time
                               nullable: true
+                            template_id:
+                              type: string
+                              format: uuid
+                              nullable: true
+                              description: >
+                                Sözleşmenin oluşturulduğu şablonun kimliği. Şablonsuz sözleşmede
+                                `null`.
+
+                                Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan
+                                bulunmaz.
                             parties_total:
                               type: integer
                             parties_signed:
@@ -1867,7 +1877,7 @@ paths:
       description: |
         Sözleşmenin **henüz imzalamamış** taraflarına SMS ve/veya e-posta
         hatırlatması anlık olarak gönderir. Şablon-/sözleşme-seviyesi
-        `reminder_settings` ayarından **bağımsız** olarak çalışır — istediğiniz
+        `reminder_settings` ayarından **bağımsız** olarak çalışır: istediğiniz
         zaman elle tetiklenebilir.
 
         **Kimlere gitmez:** İmzayı reddetmiş, onayını vermiş, açık düzeltme
@@ -1895,8 +1905,8 @@ paths:
         - Diğer kişilere gönderim normal şekilde devam eder; tek bir kişinin
           sayacı dolu diye tüm çağrı reddedilmez.
         - `force: true` 5dk anti-spam pencereyi override eder ama kişi-başı
-          cap'i ASLA — sert kural.
-        - Sözleşme başına global cap pratikte yok (`999` safety net) — kural
+          cap'i ASLA: sert kural.
+        - Sözleşme başına global cap pratikte yok (`999` safety net): kural
           kişi başınadır.
 
         **Davet sırası:** Hatırlatma yalnızca davet sırası gelmiş taraflara
@@ -1942,7 +1952,7 @@ paths:
               $ref: '#/components/schemas/TriggerReminderRequest'
             examples:
               defaultBoth:
-                summary: Default — SMS + e-posta birlikte
+                summary: 'Default: SMS + e-posta birlikte'
                 value: {}
               smsOnly:
                 summary: Sadece SMS gönder
@@ -2022,7 +2032,7 @@ paths:
                         format: date-time
         '400':
           description: |
-            **INVALID_CHANNELS** — `channels` parametresi yollandı ama boş array
+            **INVALID_CHANNELS**: `channels` parametresi yollandı ama boş array
             veya `email`/`sms` dışı bir değer içeriyor.
           content:
             application/json:
@@ -2042,7 +2052,7 @@ paths:
                 $ref: '#/components/schemas/StandardError'
         '404':
           description: |
-            **DEMAND_NOT_FOUND** — Sözleşme bu workspace'te (ya da kişisel
+            **DEMAND_NOT_FOUND**: Sözleşme bu workspace'te (ya da kişisel
             workspace'te) bulunamadı. IDOR koruması: başka org'un sözleşmesi
             için de bu cevap döner.
           content:
@@ -2051,7 +2061,7 @@ paths:
                 $ref: '#/components/schemas/StandardError'
         '409':
           description: |
-            **ALREADY_COMPLETED** — Tüm taraflar imzalamış. Hatırlatılacak
+            **ALREADY_COMPLETED**: Tüm taraflar imzalamış. Hatırlatılacak
             imzalanmamış parti yok. İmzalamamış taraf varsa ama hiçbiri
             hatırlatma almıyorsa (ör. yalnız reddeden taraf kaldıysa) bu kod
             dönmez; yanıt 200 ve gönderim sayısı 0 olur.
@@ -2071,11 +2081,11 @@ paths:
                 $ref: '#/components/schemas/StandardError'
         '429':
           description: |
-            **RATE_LIMITED** — Son hatırlatmadan 5 dk geçmedi. `Retry-After`
+            **RATE_LIMITED**: Son hatırlatmadan 5 dk geçmedi. `Retry-After`
             header'ı + `retry_after_seconds` alanı bekleme süresini gösterir.
             Override için `force: true` ile tekrar deneyin.
 
-            Not: Kişi-başı cap'ler 429 dönmez — o kişiyi `details[]` içinde
+            Not: Kişi-başı cap'ler 429 dönmez: o kişiyi `details[]` içinde
             `skipped` olarak işaretler ve diğer kişilere gönderime devam eder
             (200 success). MAX_SMS_REMINDERS_REACHED 429 yalnızca pratikte
             ulaşılmayan global demand cap (999) güvenlik ağı için tanımlı.
@@ -2088,7 +2098,7 @@ paths:
             application/json:
               examples:
                 rateLimited:
-                  summary: 5 dk anti-spam pencere — retry edilebilir
+                  summary: '5 dk anti-spam pencere: retry edilebilir'
                   value:
                     success: false
                     error:
@@ -2096,7 +2106,7 @@ paths:
                       message: Reminder rate limited. Try again in 247s or pass force=true.
                       retry_after_seconds: 247
                 smsCapReached:
-                  summary: SMS sert üst sınır — retry edilemez
+                  summary: 'SMS sert üst sınır: retry edilemez'
                   value:
                     success: false
                     error:
@@ -2282,6 +2292,10 @@ paths:
                     - **Açık değerler:** `"true"`, `"1"`, `"all"`, `"email"`, `"sms"`.
                     - **Kapalı değerler:** `"false"`, `"0"`, `"off"`, `"no"`,
                       `"hayir"`, `"hayır"`.
+                    - Davet istenmezse sözleşme düzenlenebilir kalır
+                      (`POST /api/v1/demands/{id}/items`). Bağlantı ilk
+                      açıldığında sözleşme kilitlenir; alanları bağlantıyı
+                      dağıtmadan önce tamamlayın.
                     - Ad bilerek `dispatch_notifications` **değildir**: o
                       parametre `POST /api/v1/demands` ve `/demands/bulk`
                       uçlarında vardır ve orada varsayılanı **açıktır**.
@@ -2376,7 +2390,7 @@ paths:
           description: |
             Üç ayrı kod döner.
 
-            `IDEMPOTENCY_KEY_REUSED` — aynı `Idempotency-Key` daha önce FARKLI
+            `IDEMPOTENCY_KEY_REUSED`: aynı `Idempotency-Key` daha önce FARKLI
             bir içerikle kullanıldı. Sessizce eski sözleşmeyi döndürmek
             "gönderdim sandım" kazası üretirdi; yeni sözleşme için yeni anahtar
             gönderin. Gövdede eski sözleşmenin `demand_id` alanı döner.
@@ -2387,7 +2401,7 @@ paths:
             `demand_id` ile durumu sorgulayın; yeni bir anahtarla körlemesine
             tekrar denemek ikinci bir sözleşme oluşturur.
 
-            `DUPLICATE_SUSPECTED` — idempotency anahtarı GÖNDERİLMEDİ ve aynı
+            `DUPLICATE_SUSPECTED`: idempotency anahtarı GÖNDERİLMEDİ ve aynı
             API anahtarı son 10 dakika içinde aynı içeriği (aynı belge/şablon +
             aynı taraf kümesi) zaten gönderdi. Gövdede mevcut sözleşmenin
             `demand_id` alanı döner. Kasten tekrarlamak için `force` gönderin.
@@ -2411,7 +2425,7 @@ paths:
                 $ref: '#/components/schemas/FieldLayoutUnresolved'
         '429':
           description: |
-            `TOO_MANY_REQUESTS` — API anahtarı başına dakikada 30 istek sınırı
+            `TOO_MANY_REQUESTS`: API anahtarı başına dakikada 30 istek sınırı
             aşıldı. Bu uç yükleme + PDF ayrıştırma yapar ve `send_invitations`
             ile gerçek SMS/e-posta tetikleyebilir; sınır kötüye kullanımın
             hızını kırmak içindir. Aynı hesapla eşzamanlı yükleme sınırı
@@ -2568,7 +2582,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           description: |
-            `TEMPLATE_NOT_FOUND` — şablon bulunamadı, size ait değil ya da
+            `TEMPLATE_NOT_FOUND`: şablon bulunamadı, size ait değil ya da
             Alan Şablonu değil.
   /api/v1/field-templates/{id}/preview-layout:
     post:
@@ -2596,7 +2610,7 @@ paths:
 
         ### Durum kodu semantiği
 
-        Çözümlenemeyen bir belge de **200** döner (`data.resolvable: false`) —
+        Çözümlenemeyen bir belge de **200** döner (`data.resolvable: false`):
         kuru koşumun cevabı "uygulanamaz"dır, isteğin kendisi başarısız
         değildir. Belgenin okunamaması (parola korumalı PDF, sayfa tavanı)
         gerçek bir girdi hatasıdır ve kendi 4xx kodunu döner.
@@ -2848,13 +2862,13 @@ paths:
           description: >
             Validation hatası. Olası `error` değerleri:
 
-            - `INVALID_ITEMS_BODY` — items array değil
+            - `INVALID_ITEMS_BODY`: items array değil
 
-            - `VALIDATION_ERROR` — position bounds, slug regex, party-required
+            - `VALIDATION_ERROR`: position bounds, slug regex, party-required
 
-            - `INVALID_PAGE_ID` — page_id demand'e ait değil veya page_ids'te yok
+            - `INVALID_PAGE_ID`: page_id demand'e ait değil veya page_ids'te yok
 
-            - `INVALID_PARTY_ID` — party_id demand'e ait değil
+            - `INVALID_PARTY_ID`: party_id demand'e ait değil
 
             - `PARTY_NOT_ASSIGNED_TO_DOCUMENT`: kaşeyi dolduracak taraf, kaşenin belgesine atanmamış
 
@@ -2868,15 +2882,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           description: |
-            `DEMAND_NOT_EDITABLE` — demand status ≠ `PENDING` (COMPLETED,
+            `DEMAND_NOT_EDITABLE`: demand status ≠ `PENDING` (COMPLETED,
             EXPIRED, REJECTED edit edilemez).
         '404':
           description: |
-            `DEMAND_NOT_FOUND` — demand bu workspace'te yok (cross-workspace
+            `DEMAND_NOT_FOUND`: demand bu workspace'te yok (cross-workspace
             IDOR koruması).
         '409':
           description: |
-            `DUPLICATE_SIGNATURE_FIELD` — aynı `(page_id, party_id, position_x,
+            `DUPLICATE_SIGNATURE_FIELD`: aynı `(page_id, party_id, position_x,
             position_y)` tuple'ında ikinci `signature` alanı yaratıldı.
             DB-level partial unique constraint engelledi. Pozisyonu
             değiştirip tekrar deneyin.
@@ -3141,7 +3155,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           description: |
-            **INSUFFICIENT_SCOPE** — API key'in `demands` scope'u yok veya
+            **INSUFFICIENT_SCOPE**: API key'in `demands` scope'u yok veya
             gömülü imza özelliği bu API anahtarı için devre dışı.
           content:
             application/json:
@@ -3150,8 +3164,8 @@ paths:
         '404':
           description: |
             Sözleşme veya taraf bulunamadı. İki durum ayrıştırılmaz (IDOR koruması):
-            - `Sözleşme bulunamadı` — demand bu workspace'te yok
-            - `Taraf bulunamadı` — party_id bu demand'e ait değil
+            - `Sözleşme bulunamadı`: demand bu workspace'te yok
+            - `Taraf bulunamadı`: party_id bu demand'e ait değil
           content:
             application/json:
               schema:
@@ -3166,9 +3180,9 @@ paths:
         '409':
           description: |
             Token üretilemez. Olası nedenler:
-            - `Bu taraf zaten imzaladı` — taraf imzalamış
-            - `Bu taraf imzayı reddetti` — taraf reddetmiş
-            - `embed_allowed_origins tanımlı değil` — API anahtarında izin verilen
+            - `Bu taraf zaten imzaladı`: taraf imzalamış
+            - `Bu taraf imzayı reddetti`: taraf reddetmiş
+            - `embed_allowed_origins tanımlı değil`: API anahtarında izin verilen
               origin listesi boş; dashboard'dan API anahtarı düzenleyerek ekleyin.
           content:
             application/json:
@@ -3305,7 +3319,9 @@ paths:
         (belge kontrolcüsü taraf, diğer bir tarafın yüklediği belgeyi açtı ya da
         kabul/ret kararı verdi; ya da gönderen bir tarafın belge kontrolcüsü
         ayarını açtı veya kapattı), `DOCUMENT_UPLOADED` (taraf istenen bir
-        belgeyi yükledi), `DOCUMENT_APPROVED` (tarafın yüklediği belge kabul
+        belgeyi yükledi ya da kurum tarafın belgelerine belge ekledi),
+        `DOCUMENT_REMOVED` (kurum, tarafın belgelerine kendi eklediği bir
+        belgeyi kaldırdı), `DOCUMENT_APPROVED` (tarafın yüklediği belge kabul
         edildi), `DOCUMENT_REJECTED` (tarafın yüklediği belge kabul edilmedi),
         `DOCUMENT_NOTICE_SENT` (belge kararı bildirimi tarafa SMS ya da e-posta
         ile gönderildi; gönderim, sağlayıcıya iletildiğini gösterir, teslim
@@ -3749,7 +3765,7 @@ paths:
         bayrağı **arkasındadır**; bayrak kapalıyken **409
         `ENVELOPE_MULTI_DOC_DISABLED`** döner. Bu, dashboard'un davranışından
         BİLEREK daha katıdır: dashboard yalnız yazma uçlarını kapatır, burada
-        okuma da kapalıdır — kademeli açılış tamamlanmadan dış API çağıranına
+        okuma da kapalıdır: kademeli açılış tamamlanmadan dış API çağıranına
         kararsız/tek-belgeye-indirgenmiş bir zarf durumu hiç gösterilmez.
 
         Belge uçları **kredi düşmez**; tahsilat yalnızca
@@ -3791,7 +3807,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: '`ENVELOPE_MULTI_DOC_DISABLED` — çok-belgeli zarf yüzeyi bu hesap için henüz kapalı.'
+          description: '`ENVELOPE_MULTI_DOC_DISABLED`: çok-belgeli zarf yüzeyi bu hesap için henüz kapalı.'
     post:
       tags:
         - Demands
@@ -3834,7 +3850,7 @@ paths:
                   default: OTHER
                   description: |
                     `KVKK_CONSENT` ile `is_required: true` **birlikte
-                    gönderilemez** (400 `CONSENT_CANNOT_BE_REQUIRED` — açık
+                    gönderilemez** (400 `CONSENT_CANNOT_BE_REQUIRED`: açık
                     rıza reddedilebilir olmak zorundadır). `PREINFO` ile
                     `is_required: false` **birlikte gönderilemez** (400
                     `PREINFO_MUST_BE_REQUIRED`).
@@ -3861,22 +3877,26 @@ paths:
                         $ref: '#/components/schemas/EnvelopeDocument'
         '400':
           description: |
-            `VALIDATION_FAIL` — başlık boş. `INVALID_DOC_KIND` — geçersiz
-            `doc_kind`. `CONSENT_CANNOT_BE_REQUIRED` / `PREINFO_MUST_BE_REQUIRED`
-            — yukarı bakın. `DOCUMENT_LIMIT_EXCEEDED` — zarf başına en fazla
-            20 belge. `QES_NOT_SUPPORTED_MULTI_DOCUMENT` — NES/Mobil İmza açık
+            `VALIDATION_FAIL`: başlık boş. `INVALID_DOC_KIND`: geçersiz
+            `doc_kind`. `CONSENT_CANNOT_BE_REQUIRED` / `PREINFO_MUST_BE_REQUIRED`:
+            yukarı bakın. `DOCUMENT_LIMIT_EXCEEDED`: zarf başına en fazla
+            20 belge. `QES_NOT_SUPPORTED_MULTI_DOCUMENT`: NES/Mobil İmza açık
             (`enable_qes`) bir sözleşmede ikinci belge eklenemez.
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            `ENVELOPE_MULTI_DOC_DISABLED` — bayrak kapalı.
-            `DEMAND_NOT_EDITABLE` — sözleşme düzenlemeye açık değil (iptal/
-            süresi geçmiş/bulunamadı). `SIGNING_ALREADY_STARTED` — imza
+            `ENVELOPE_MULTI_DOC_DISABLED`: bayrak kapalı.
+            `DEMAND_NOT_EDITABLE`: sözleşme düzenlemeye açık değil (iptal/
+            süresi geçmiş/bulunamadı). `SIGNING_ALREADY_STARTED`: imza
             süreci başlamış zarfın belge listesi değiştirilemez (biri
             görüntülemiş/imzalamış/karar vermiş). `ENVELOPE_ALREADY_DISPATCHED`:
             sözleşme gönderilmiş (yayına alınmış veya en az bir tarafa
             davet gitmiş); gönderilmiş bir zarfa belge eklenemez.
+            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi (Ekiple
+            incele) var. İnceleme kapanana kadar zarfın belgeleri eklenemez,
+            değiştirilemez, silinemez ve sırası değiştirilemez. İnceleme
+            panelde kapatıldıktan sonra tekrar deneyin.
   /api/v1/demands/{demandId}/documents/upload:
     post:
       tags:
@@ -3885,7 +3905,7 @@ paths:
       x-required-scope: demands:write
       description: |
         Zarfa **belge başına tek dosya** yükler. Aynı sözleşmeye birden çok
-        belge eklemek için bu uç birden çok kez çağrılır — tek istekte N
+        belge eklemek için bu uç birden çok kez çağrılır: tek istekte N
         belge YASAKTIR.
 
         `idempotency_key` **zorunludur** (gövde alanı; `Idempotency-Key`
@@ -3938,7 +3958,7 @@ paths:
                     - 'true'
                     - 'false'
                   default: 'true'
-                  description: Multipart alanı — string olarak gönderilir.
+                  description: 'Multipart alanı: string olarak gönderilir.'
       responses:
         '200':
           description: Belge yüklendi
@@ -3960,20 +3980,22 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            `ENVELOPE_MULTI_DOC_DISABLED` — bayrak kapalı.
-            `IDEMPOTENT_REPLAY` — aynı `idempotency_key` daha önce kullanıldı,
+            `ENVELOPE_MULTI_DOC_DISABLED`: bayrak kapalı.
+            `IDEMPOTENT_REPLAY`: aynı `idempotency_key` daha önce kullanıldı,
             yeni belge yaratılmaz (gövdede mevcut belgenin `document`'ı döner).
             `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` /
             `ENVELOPE_ALREADY_DISPATCHED`: bkz. yukarıdaki uç.
+            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
+            bkz. yukarıdaki uç.
         '413':
-          description: '`FILE_TOO_LARGE` — 90 MB sınırı.'
+          description: '`FILE_TOO_LARGE`: 90 MB sınırı.'
         '415':
           description: Desteklenmeyen dosya türü.
         '422':
-          description: '`IMAGE_DECODE_FAILED` — görsel çözümlenemedi.'
+          description: '`IMAGE_DECODE_FAILED`: görsel çözümlenemedi.'
         '429':
           description: |
-            `TOO_MANY_REQUESTS` — API anahtarı başına dakikada 30 istek sınırı
+            `TOO_MANY_REQUESTS`: API anahtarı başına dakikada 30 istek sınırı
             aşıldı (`/demands/upload` sınırından ayrı sayılır). Gövdede
             `retry_after_seconds` döner. Aynı hesapla eşzamanlı yükleme sınırı
             aşıldığında da bu kod döner (`Retry-After` başlığıyla).
@@ -3996,7 +4018,7 @@ paths:
       description: |
         Zarftaki TÜM belgelerin sırasını tek istekte yeniden atar.
         `document_ids` zarftaki **mevcut belge kümesiyle birebir aynı** (aynı
-        eleman sayısı, farklı sıra) olmak zorundadır — eksik/fazla/yabancı id
+        eleman sayısı, farklı sıra) olmak zorundadır: eksik/fazla/yabancı id
         **400 `ORDER_SET_MISMATCH`** döner.
       parameters:
         - name: demandId
@@ -4038,13 +4060,17 @@ paths:
                         items:
                           $ref: '#/components/schemas/EnvelopeDocument'
         '400':
-          description: '`ORDER_SET_MISMATCH` — gönderilen id kümesi zarftaki belgelerle eşleşmiyor.'
+          description: '`ORDER_SET_MISMATCH`: gönderilen id kümesi zarftaki belgelerle eşleşmiyor.'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: >-
+          description: >
             `ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` /
             `ENVELOPE_ALREADY_DISPATCHED`.
+
+            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
+
+            bkz. `POST /demands/{demandId}/documents`.
   /api/v1/demands/{demandId}/documents/{docId}:
     patch:
       tags:
@@ -4053,7 +4079,7 @@ paths:
       x-required-scope: demands:write
       description: |
         Belgenin yalnız metadata alanlarını (title/doc_kind/is_required/
-        signature_required) günceller — **kısmi güncelleme**: gövdede
+        signature_required) günceller: **kısmi güncelleme**: gövdede
         gönderilmeyen alanlar değişmez. İmzacı ataması AYRI bir uçtur
         (`PUT .../assignments`).
       parameters:
@@ -4114,7 +4140,7 @@ paths:
         '400':
           description: |
             `VALIDATION_FAIL` (başlık boş) · `INVALID_DOC_KIND` ·
-            `CONSENT_CANNOT_BE_REQUIRED` / `PREINFO_MUST_BE_REQUIRED` — yamadan
+            `CONSENT_CANNOT_BE_REQUIRED` / `PREINFO_MUST_BE_REQUIRED`: yamadan
             SONRA etkin `doc_kind`+`is_required` çiftine göre kontrol edilir
             (tek alanı yamalayıp kuralı atlatmak mümkün değildir).
             `CONSENT_SINGLE_PARTY`: birden çok imzacıya atanmış belge açık
@@ -4122,7 +4148,10 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: '`ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED`.'
+          description: |
+            `ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED`.
+            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
+            bkz. `POST /demands/{demandId}/documents`.
     delete:
       tags:
         - Demands
@@ -4131,7 +4160,7 @@ paths:
       description: |
         Belgeyi (sayfaları + içerikleriyle birlikte) siler; kalan belgeler
         1..N'e yeniden sıralanır. **Zarftaki son belge silinemez** (400
-        `CANNOT_DELETE_LAST_DOCUMENT`) — zarf hiç boş kalamaz.
+        `CANNOT_DELETE_LAST_DOCUMENT`): zarf hiç boş kalamaz.
       parameters:
         - name: demandId
           in: path
@@ -4166,16 +4195,20 @@ paths:
                         example: true
         '400':
           description: |
-            `CANNOT_DELETE_LAST_DOCUMENT` — zarftaki son belge.
-            `DOCUMENT_HAS_SIGNED_CONTENT` — imza/içerik girilmiş belge
-            silinemez. `DOCUMENT_HAS_DECISIONS` — bu belge için onay/red
+            `CANNOT_DELETE_LAST_DOCUMENT`: zarftaki son belge.
+            `DOCUMENT_HAS_SIGNED_CONTENT`: imza/içerik girilmiş belge
+            silinemez. `DOCUMENT_HAS_DECISIONS`: bu belge için onay/red
             kararı verilmiş.
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: >-
+          description: >
             `ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` /
             `ENVELOPE_ALREADY_DISPATCHED`.
+
+            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
+
+            bkz. `POST /demands/{demandId}/documents`.
   /api/v1/demands/{demandId}/documents/{docId}/assignments:
     put:
       tags:
@@ -4186,7 +4219,7 @@ paths:
         Belgeye atanmış imzacı kümesini **tam olarak** `party_ids` ile
         değiştirir (eski atamalar silinir, yenileri yazılır). `party_ids`
         boş olamaz ve sözleşmenin kendi taraflarına ait olmak zorundadır
-        (400 `INVALID_PARTY_ID` — çapraz-sözleşme id kabul edilmez).
+        (400 `INVALID_PARTY_ID`: çapraz-sözleşme id kabul edilmez).
 
         Zaten karar vermiş (onaylamış/reddetmiş) bir imzacının ataması
         kaldırılamaz (400 `ASSIGNMENT_HAS_DECISION`).
@@ -4239,9 +4272,9 @@ paths:
                         $ref: '#/components/schemas/EnvelopeDocument'
         '400':
           description: |
-            `ASSIGNMENT_EMPTY` — `party_ids` eksik/boş. `INVALID_PARTY_ID` —
-            bu sözleşmeye ait olmayan taraf id'si. `ASSIGNMENT_HAS_DECISION`
-            — karar vermiş bir imzacının ataması kaldırılamaz.
+            `ASSIGNMENT_EMPTY`: `party_ids` eksik/boş. `INVALID_PARTY_ID`:
+            bu sözleşmeye ait olmayan taraf id'si. `ASSIGNMENT_HAS_DECISION`:
+            karar vermiş bir imzacının ataması kaldırılamaz.
             `CONSENT_SINGLE_PARTY`: açık rıza belgesi birden çok imzacıya
             atanamaz.
         '404':
@@ -4271,11 +4304,11 @@ paths:
         tek-belgeli zarflarda da anlamlıdır; o bayrak yalnız çok-belgeli zarf
         YARATIMINI kapatan bir anahtardır.
 
-        **İki aşamalı akış örneği:** bir sözleşme önce sessizce hazırlanabilir
-        — `dispatch_notifications: false` ile oluşturulur, ardından
+        **İki aşamalı akış örneği:** bir sözleşme önce sessizce hazırlanabilir:
+        `dispatch_notifications: false` ile oluşturulur, ardından
         `POST .../documents` / `POST .../documents/upload` ile belgeler
         eklenir (bu iki uç kimseye bildirim GÖNDERMEZ; `send_invitations`
-        gibi bir parametreleri bile yoktur) — çağıran hazır olduğunda TEK bu
+        gibi bir parametreleri bile yoktur): çağıran hazır olduğunda TEK bu
         uçla yayına alıp davetleri gönderir. **Bu uç çağrılana kadar** birden
         çok belgeli bir zarfın oluşturma yanıtındaki `signing_url`'leri
         ÇALIŞMAZ (imzacı için 410; `POST .../parties/{partyId}/resend` ve
@@ -4285,14 +4318,15 @@ paths:
         **Kredi:** tek tahsilat noktası burasıdır (`reconcileDemandSigningCost`).
         Belge CRUD/yükleme uçları kredi düşmez. Mutabakat **idempotent**tir:
         sözleşme zaten yayınlanmışsa (`dispatched: false` döner) fark 0
-        olduğu için tekrar tahsilat YAPILMAZ — ama son gönderimden 30 saniye
+        olduğu için tekrar tahsilat YAPILMAZ, ama son gönderimden 30 saniye
         sonra gelen istekte davet fazı yine çalışır (bkz. `v1ResendRateLimiter`,
         `/parties/{partyId}/resend` ile AYNI dakika-bazlı freni paylaşır).
 
         **Tekrarlanan istek:** aynı sözleşmeye 30 saniye içinde gelen ikinci
         gönderim isteği yeni davet üretmez. Eşzamanlı iki istekte davet yalnız
         birinden gider; bu durumda yanıtlardan biri `dispatched: true` ile
-        birlikte `invitations.sent: 0` dönebilir.
+        birlikte `invitations.sent: 0` dönebilir. Bu yanıtta
+        `invitations.suppressed: true` olur; davetler diğer istekte gönderilir.
       parameters:
         - name: demandId
           in: path
@@ -4330,7 +4364,7 @@ paths:
                     **Kapalı:** `false` (boolean), `"false"`, `"0"`, `"off"`, `"no"`,
                     `"hayir"`, `"hayır"` → hiçbir davet gönderilmez, sözleşme yalnız
                     yayına alınır. Tanınmayan değer **400 `INVALID_SEND_INVITATIONS`**
-                    döner (fail-closed — davet gitti sanıp gitmemesindense hata görmek
+                    döner (fail-closed: davet gitti sanıp gitmemesindense hata görmek
                     yeğdir).
       responses:
         '200':
@@ -4375,6 +4409,14 @@ paths:
                           sent:
                             type: integer
                             description: En az bir kanaldan başarıyla gönderilen taraf sayısı.
+                          suppressed:
+                            type: boolean
+                            description: |
+                              `true` ise bu istek aynı sözleşmeye eşzamanlı gelen
+                              bir isteğin tekrarı sayıldı ve bu istekten davet
+                              gönderilmedi; davetler diğer istekte gönderilir.
+                              `false` ise davet fazı bu istekte çalıştı ya da davet
+                              istenmedi.
                           results:
                             type: array
                             items:
@@ -4396,9 +4438,9 @@ paths:
                                     - RECIPIENT_QUOTA_EXCEEDED
                                   nullable: true
                                   description: |
-                                    Yalnız o taraf için dolar. `DISPATCH_FAILED`
-                                    — gönderim patladı. `RECIPIENT_QUOTA_EXCEEDED`
-                                    — alıcı ekseni freni (telefon başına 3/sa +
+                                    Yalnız o taraf için dolar. `DISPATCH_FAILED`:
+                                    gönderim patladı. `RECIPIENT_QUOTA_EXCEEDED`:
+                                    alıcı ekseni freni (telefon başına 3/sa +
                                     10/gün); yalnız bu taraf ATLANDI, diğerleri
                                     gönderilmeye devam etti.
                           error:
@@ -4407,32 +4449,32 @@ paths:
                               - DISPATCH_SKIPPED
                             nullable: true
                             description: |
-                              `DISPATCH_SKIPPED` — sözleşme satırı okunamadı,
+                              `DISPATCH_SKIPPED`: sözleşme satırı okunamadı,
                               körlemesine gönderim yapılmadı.
                               (Taraf sayısı tavanı bu uçta davet fazından
                               ÖNCE denetlenir ve **409 `DISPATCH_TOO_MANY`**
                               olarak döner; 200 gövdesinde görünmez.)
         '400':
-          description: '`INVALID_SEND_INVITATIONS` — tanınmayan `send_invitations` değeri.'
+          description: '`INVALID_SEND_INVITATIONS`: tanınmayan `send_invitations` değeri.'
         '402':
           description: |
-            Kredi mutabakatı başarısız — sözleşme yayına GEÇMEZ, davet
+            Kredi mutabakatı başarısız: sözleşme yayına GEÇMEZ, davet
             gönderilmez.
-            `INSUFFICIENT_CREDITS` — hesabın/organizasyonun kredisi yetmiyor.
-            `MEMBER_LIMIT_EXCEEDED` — organizasyon üyesinin aylık kredi
+            `INSUFFICIENT_CREDITS`: hesabın/organizasyonun kredisi yetmiyor.
+            `MEMBER_LIMIT_EXCEEDED`: organizasyon üyesinin aylık kredi
             limiti aşıldı (kredi havuzunda bakiye olsa bile).
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            `DEMAND_EXPIRED` — sözleşmenin imza süresi geçmiş.
-            `DEMAND_NOT_DISPATCHABLE` — tamamlanmış/iptal edilmiş sözleşme
+            `DEMAND_EXPIRED`: sözleşmenin imza süresi geçmiş.
+            `DEMAND_NOT_DISPATCHABLE`: tamamlanmış/iptal edilmiş sözleşme
             tekrar yayınlanamaz.
-            `DISPATCH_NO_PARTIES` — sözleşmede hiç imzacı taraf yok. Zarf
+            `DISPATCH_NO_PARTIES`: sözleşmede hiç imzacı taraf yok. Zarf
             tamamlanamayacağı için yayına ALINMAZ; kredi dokunulmaz, statü
             değişmez, `demand.dispatched` olayı yayılmaz. Önce
             `POST /demands/{demandId}/parties` ile taraf ekleyin.
-            `DISPATCH_TOO_MANY` — taraf sayısı 20'yi aşıyor. İstek hiçbir yan
+            `DISPATCH_TOO_MANY`: taraf sayısı 20'yi aşıyor. İstek hiçbir yan
             etki bırakmadan reddedilir (kredi düşmez, sözleşme yayına
             geçmez); sözleşmeyi tarafları azaltarak gönderin veya davetleri
             `/parties/{partyId}/resend` ile tek tek yollayın.
@@ -4459,16 +4501,37 @@ paths:
             istek belge/atama ekledi). Sunucu bunu kilit altında bir kez
             kendiliğinden yeniden dener; ikinci denemede de olursa bu kod
             döner. Sözleşme yayına GEÇMEDİ; istek güvenle tekrarlanabilir.
+            Aşağıdaki dört kod yalnız panelde ekip incelemesi (Ekiple incele)
+            kullanılan sözleşmelerde döner. Ön kontrol kredi mutabakatından
+            önce yapılır ve kilitli gönderim aşamasında yinelenir; hiçbirinde
+            sözleşme yayına geçmez ve davet gönderilmez. Durum giderilmeden
+            aynı istek tekrarlanırsa aynı kod döner.
+            `REVIEW_OPEN`: sözleşmede açık bir ekip incelemesi var. İnceleme
+            panelde kapatılana kadar sözleşme gönderilemez.
+            `REVIEW_CHANGED_AFTER_CLOSE`: inceleme kapalıdır, ancak zorunlu
+            inceleyicisi olan inceleme kapandıktan sonra belgeler değişti
+            (belge eklendi, değiştirildi, kaldırıldı ya da sayfaları değişti).
+            `REVIEW_OPEN`'dan farkı, incelemenin açık olmamasıdır. Göndermek
+            için panelde incelemeyi yeniden başlatıp kapatın.
+            `REVIEW_DISPATCH_ACK_REQUIRED`: zorunlu inceleyicisi olmayan
+            inceleme kapandıktan sonra belgeler değişti. Değişen belgelerle
+            göndermek için değişikliğin panelde açıkça onaylanması gerekir; bu
+            onay API üzerinden verilemez. Onaydan sonra aynı istek
+            tekrarlanabilir.
+            `REVIEW_HASH_MISSING`: bir belgenin içerik özeti alınamadığı için
+            incelemede onaylanan hâliyle karşılaştırılamıyor. Belge görsel
+            olarak yüklendiyse bu durum kalıcıdır: belgeyi kaldırıp PDF olarak
+            yükleyin. Diğer durumlarda birkaç dakika sonra tekrar deneyin.
         '429':
           description: |
-            Tekrar-gönderim hız sınırı aşıldı — bu uç
+            Tekrar-gönderim hız sınırı aşıldı: bu uç
             `/parties/{partyId}/resend` ile AYNI anahtar-bazlı freni paylaşır.
 
             `TOO_MANY_REQUESTS`: API anahtarı başına saatte 300 istek. Gövdede
             `retry_after_seconds` döner.
         '500':
           description: |
-            `RECONCILE_FAILED` — kredi mutabakatı beklenmedik bir hatayla
+            `RECONCILE_FAILED`: kredi mutabakatı beklenmedik bir hatayla
             düştü. Sözleşme yayına GEÇMEZ ve davet gönderilmez; istek güvenle
             tekrarlanabilir (mutabakat idempotenttir).
   /api/v1/me:
@@ -4479,7 +4542,7 @@ paths:
       description: |
         Çağrıyı yapan API key'in sahibi hakkında temel bilgileri döner:
         kullanıcı kimliği, e-posta, isim, aktif workspace ve kalan kredi.
-        Scope gerektirmez — geçerli herhangi bir API key (hangi scope'a sahip
+        Scope gerektirmez: geçerli herhangi bir API key (hangi scope'a sahip
         olursa olsun, ör. sadece `demands:read`) bu endpoint'i çağırabilir.
       responses:
         '200':
@@ -4608,7 +4671,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: INSUFFICIENT_SCOPE — API key'de timestamps scope yok
+          description: 'INSUFFICIENT_SCOPE: API key''de timestamps scope yok'
           content:
             application/json:
               schema:
@@ -4641,7 +4704,7 @@ paths:
         **İki içerik formatı desteklenir:**
         - `multipart/form-data`: `file` alanıyla ikili dosya yükleme
         - `application/json`: `file_base64` alanıyla standart Base64 (RFC 4648 §4,
-          canonical alfabe — data URL öneki veya URL-safe alfabe kabul edilmez)
+          canonical alfabe: data URL öneki veya URL-safe alfabe kabul edilmez)
       parameters:
         - name: Idempotency-Key
           in: header
@@ -4684,7 +4747,7 @@ paths:
                 file_base64:
                   type: string
                   description: |
-                    Standart Base64 kodlanmış dosya içeriği (RFC 4648 §4 —
+                    Standart Base64 kodlanmış dosya içeriği (RFC 4648 §4:
                     A-Za-z0-9+/ alfabesi, '=' padding). data URL öneki
                     (`data:...;base64,`) ve URL-safe alfabe (`-_`) kabul edilmez.
                 file_name:
@@ -4721,14 +4784,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '403':
-          description: INSUFFICIENT_SCOPE — API key'de timestamps scope yok
+          description: 'INSUFFICIENT_SCOPE: API key''de timestamps scope yok'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '415':
           description: |
-            UNSUPPORTED_MIME_TYPE — Yüklenen dosyanın MIME türü zaman damgası
+            UNSUPPORTED_MIME_TYPE: Yüklenen dosyanın MIME türü zaman damgası
             allowlist'inde değil (belge/görsel/ses/video dışı ya da içeriksiz
             `application/octet-stream`). İstemci doğru content-type göndermeli.
           content:
@@ -4738,8 +4801,8 @@ paths:
         '422':
           description: |
             İstek içeriği işlenemedi. Olası kodlar:
-            - `BAD_BASE64` — `file_base64` geçerli standart Base64 değil
-            - `STAMP_INVALID` — TSA yanıtı geçersiz zaman damgası döndü
+            - `BAD_BASE64`: `file_base64` geçerli standart Base64 değil
+            - `STAMP_INVALID`: TSA yanıtı geçersiz zaman damgası döndü
           content:
             application/json:
               schema:
@@ -4754,7 +4817,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '500':
           description: |
-            INDETERMINATE — Damga alındı ancak doğrulama sonucu belirsiz. Destek
+            INDETERMINATE: Damga alındı ancak doğrulama sonucu belirsiz. Destek
             ekibiyle iletişime geçin.
           content:
             application/json:
@@ -4762,7 +4825,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '503':
           description: |
-            TSA_UNAVAILABLE — TÜBİTAK KAMU SM zaman damgası servisi geçici olarak
+            TSA_UNAVAILABLE: TÜBİTAK KAMU SM zaman damgası servisi geçici olarak
             erişilemiyor. Kısa süre sonra tekrar deneyin.
           content:
             application/json:
@@ -4916,7 +4979,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: INSUFFICIENT_SCOPE — API key'de contacts:read scope yok
+          description: 'INSUFFICIENT_SCOPE: API key''de contacts:read scope yok'
           content:
             application/json:
               schema:
@@ -4994,13 +5057,13 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: INSUFFICIENT_SCOPE — API key'de contacts:write scope yok
+          description: 'INSUFFICIENT_SCOPE: API key''de contacts:write scope yok'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '409':
-          description: CONTACT_DUPLICATE — aynı e-posta/telefona sahip kişi zaten var
+          description: 'CONTACT_DUPLICATE: aynı e-posta/telefona sahip kişi zaten var'
           content:
             application/json:
               schema:
@@ -5301,10 +5364,16 @@ webhooks:
       tags:
         - Webhooks
       summary: Kimlik doğrulama tamamlandı (KYC)
-      description: |
+      description: >
         Bağımsız KYC doğrulaması terminal ve **başarılı** sonuca ulaştığında
-        tetiklenir. Payload PII taşımaz: TCKN, telefon ve kart görüntüleri
+
+        tetiklenir. `verified: true`, kart üzerindeki bilgilerin beyanla tutarlı olduğunu
+
+        gösterir; resmî kimlik teyidi değildir. Payload PII taşımaz: TCKN, telefon ve kart
+        görüntüleri
+
         webhook gövdesinde ASLA yer almaz. Yalnız doğrulama kimliği, kullanılan
+
         yöntemler ve adım sonuçları döner.
       requestBody:
         required: true
@@ -5792,9 +5861,9 @@ components:
             İmzalayan (party-bağlı, render anında çözülür):
             - `signer.first_name`, `signer.last_name`, `signer.full_name`
             - `signer.email`, `signer.phone`, `signer.government_id`
-            - `signer.birth_date` — İmzalayanın doğum tarihi (gg.aa.yyyy).
+            - `signer.birth_date`: İmzalayanın doğum tarihi (gg.aa.yyyy).
               Source: `party_mapping[i].birth_date` API alanı.
-            - `signer.sign_date` — İmzalayanın imza tarihi (gg.aa.yyyy);
+            - `signer.sign_date`: İmzalayanın imza tarihi (gg.aa.yyyy);
               imzalanmadıysa boş. Source: server-computed
               (`DemandContractParty.sign_timestamp`), API üzerinden
               settable DEĞİL.
@@ -5826,7 +5895,7 @@ components:
             (sıfır ya da pozitif gün sayısı, ör. `1,5`); boş bırakılırsa değer
             yeniden tarihlerden hesaplanır.
 
-            **Precedence — TC alanı ve diğer slug çakışmaları:**
+            **Precedence: TC alanı ve diğer slug çakışmaları:**
             Eğer `party_mapping[i].government_id` ile
             `party_mapping[i].variables.tc_kimlik` (veya başka slug-eşleşmeli
             variable) aynı anda gönderilirse, **`variables.<slug>` öncelikli**
@@ -5838,7 +5907,7 @@ components:
           nullable: true
           description: |
             Bu field'in sahibi olan template parti id'si.
-            NULL ise root scope (party_mapping dışında) — kök variables'a
+            NULL ise root scope (party_mapping dışında): kök variables'a
             göndermeniz gerekir. Doluysa party_mapping[i].variables'ta i
             bu id ile eşleşen partinin altına göndermeniz gerekir.
     TemplateUsage:
@@ -6381,7 +6450,7 @@ components:
               - type: 'null'
               - $ref: '#/components/schemas/StampData'
           description: |
-            **Root scope** — partilerden bağımsız field'lara gönderilen değerler.
+            **Root scope**: partilerden bağımsız field'lara gönderilen değerler.
             Item'ın template_party_id'si NULL ise (partisiz) buradan dolar.
             Multi-party şablonda kira_baslangic_tarihi gibi paylaşılan field'lar.
 
@@ -6725,7 +6794,7 @@ components:
             type: string
           description: |
             Uygulanan TÜM slug'ların unique union'ı (sorted). Geriye dönük
-            uyumluluk için korunur — yeni entegrasyonlar
+            uyumluluk için korunur: yeni entegrasyonlar
             variables_applied_root + variables_applied_by_party kullanmalı.
           example:
             - address
@@ -6759,7 +6828,7 @@ components:
             type: string
           description: |
             Gönderdiğiniz AMA hiçbir item'a uygulanmayan slug'lar (unique, sorted).
-            Boş olmayınca yazım hatası yapmışsınız demektir — kontrol edin.
+            Boş olmayınca yazım hatası yapmışsınız demektir: kontrol edin.
           example: []
         stamps_applied:
           type: array
@@ -6870,7 +6939,7 @@ components:
               type: integer
               description: |
                 En az bir kanaldan (SMS/e-posta/WhatsApp) davet **gönderilen
-                taraf** sayısı — kanal sayısı DEĞİL. (`POST /api/v1/demands`
+                taraf** sayısı: kanal sayısı DEĞİL. (`POST /api/v1/demands`
                 yanıtındaki `dispatched` alanı kanal sayar; bu alan saymaz.)
             results:
               type: array
@@ -6897,9 +6966,9 @@ components:
                 - DISPATCH_SKIPPED
                 - DISPATCH_TOO_MANY
               description: |
-                `DISPATCH_SKIPPED` — sözleşme satırı okunamadı, bildirim
+                `DISPATCH_SKIPPED`: sözleşme satırı okunamadı, bildirim
                 ayarları bilinmediği için hiç davet gönderilmedi.
-                `DISPATCH_TOO_MANY` — taraf sayısı 20 sınırını aşıyor.
+                `DISPATCH_TOO_MANY`: taraf sayısı 20 sınırını aşıyor.
         field_layout:
           description: |
             YALNIZ `field_template_id` gönderildiğinde döner. Alan yerleşiminin
@@ -7087,7 +7156,7 @@ components:
                     description: Bu rolün dolduracağı alan sayısı.
     FieldLayoutPreview:
       type: object
-      description: Kuru koşum sonucu — hiçbir yan etki üretilmemiştir.
+      description: 'Kuru koşum sonucu: hiçbir yan etki üretilmemiştir.'
       properties:
         template_id:
           type: string
@@ -7175,7 +7244,7 @@ components:
           description: |
             `signature` ve doldurulabilir alanlar (`dynamic_text`,
             `cells`, `date`, `dropdown`, `checkbox`, `radio`) için
-            **zorunlu** — alanı dolduracak/imzalayacak partinin id'si
+            **zorunlu**: alanı dolduracak/imzalayacak partinin id'si
             (`signing_urls[].party_id`). `text` için null. `stamp` için
             yalnız `config.source: FILLER_PROVIDES` ise kaşeyi dolduracak
             taraftır (zorunlu kaşede şart); diğer kaynaklarda yok sayılır.
@@ -7226,7 +7295,7 @@ components:
         is_required:
           type: boolean
           default: false
-          description: İmza/alan zorunlu mu — tarafın bu alanı doldurmadan imzalayamadığı
+          description: 'İmza/alan zorunlu mu: tarafın bu alanı doldurmadan imzalayamadığı'
         slug:
           type: string
           pattern: ^[a-z][a-z0-9_]{1,49}$
@@ -7431,7 +7500,7 @@ components:
                 format: uuid
               name:
                 type: string
-                description: Kısaltılmış görünen ad (Ahmet Y.) — KVKK maskeleme
+                description: 'Kısaltılmış görünen ad (Ayşe Y.): KVKK maskeleme'
               email_masked:
                 type: string
                 description: Maskeli e-posta (ay***@example.com)
@@ -7525,6 +7594,36 @@ components:
           type: string
           format: date-time
           nullable: true
+        template_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Sözleşmenin oluşturulduğu şablonun kimliği. Şablonsuz sözleşmede `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        template_version:
+          type: integer
+          nullable: true
+          description: |
+            Sözleşme oluşturulurken şablonun sürüm numarası. Bilinmiyorsa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        update_of_demand_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Bu sözleşme başka bir sözleşmenin güncellenen belgeleri için açıldıysa,
+            doğrudan kaynak aldığı sözleşmenin kimliği; değilse `null`.
+            Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda `null` döner.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        update_root_demand_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Güncelleme zincirinin ilk sözleşmesinin kimliği; zincirde değilse `null`.
+            Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda `null` döner.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
         contract_numbers:
           type: array
           items:
@@ -7564,6 +7663,38 @@ components:
           items:
             type: string
             format: uuid
+        template_document_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Belgenin türediği şablon belgesinin kimliği; şablondan gelmeyen belgede `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        version:
+          type: integer
+          nullable: true
+          description: |
+            Bu sözleşmedeki belgenin, şablon belgesinin hangi sürümünden türediği.
+            Bilinmiyorsa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        current_version:
+          type: integer
+          nullable: true
+          description: |
+            Şablon belgesinin şu anki sürümü; belge şablondan kaldırıldıysa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        latest_completed_version:
+          type: integer
+          nullable: true
+          description: |
+            Bu belgenin sözleşme zincirinde tamamlanmış (imzalanmış) en yüksek sürümü;
+            bilinmiyorsa `null`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
+        update_available:
+          type: boolean
+          description: |
+            `current_version`, `latest_completed_version` değerinden büyükse `true`.
+            Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.
         progress:
           $ref: '#/components/schemas/DocumentProgress'
         sealing:
@@ -8522,12 +8653,35 @@ components:
         updated_at:
           type: string
           format: date-time
+        companies:
+          type: array
+          description: |
+            Kişinin bağlı olduğu tüm şirketler (salt okunur). Ana şirket önce
+            gelir, diğerleri bağlanma sırasıyla. `company_id` / `company` ana
+            şirketi göstermeye devam eder. Yalnız API anahtarının çalışma
+            alanındaki şirketler listelenir; arşivlenmiş şirketler de yer alır.
+            Bağ ekleme ve kaldırma bu API'de yoktur.
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+                description: Ticari unvan, yoksa unvan
+              job_title:
+                type: string
+                nullable: true
+                description: Kişinin bu şirketteki görevi
+              is_primary:
+                type: boolean
     EnvelopeDocument:
       type: object
       description: |
         Çok-belgeli imza zarfındaki tek bir belge. `assigned_party_ids` ve
         `decision_count` yalnız `GET .../documents?view=wizard` yanıtında
-        bulunur; `has_timestamp` yalnız varsayılan (özet) görünümde bulunur —
+        bulunur; `has_timestamp` yalnız varsayılan (özet) görünümde bulunur:
         ikisi AYNI ANDA gelmez (dashboard'un iki ayrı iç DTO'sunun
         [`EnvelopeDocumentDTO` / `EnvelopeDocumentSummaryDTO`] tek şema
         altında birleştirilmiş hâli).
