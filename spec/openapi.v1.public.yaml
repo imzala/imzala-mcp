@@ -5,11 +5,11 @@
 openapi: 3.1.0
 info:
   title: imzala External API
-  version: 1.19.11
+  version: 1.19.12
   description: |
     imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-    **Sürüm:** 1.19.11 · **Son güncelleme:** 2026-12-26
+    **Sürüm:** 1.19.12 · **Son güncelleme:** 2026-12-26
 
     ## Auth
     Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -3334,7 +3334,8 @@ paths:
         taraf yeniden deneyebilir. Aynı taraf ve aynı neden için 10 dakikada
         en fazla bir olay yazılır; `comment_text` kısa açıklamayı taşır),
         `DELIVERY_RULE_CHANGED` (belgenin tamamlanınca teslim hedeflerine
-        ekleme ya da çıkarma yapıldı).
+        ekleme ya da çıkarma yapıldı; bu özellik henüz genel kullanıma açık
+        değildir, açıldığında bu olay görülebilir).
         Liste ileride genişleyebilir; tanımadığınız değeri yok saymanız önerilir.
       parameters:
         - name: id
