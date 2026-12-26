@@ -5,11 +5,11 @@
 openapi: 3.1.0
 info:
   title: imzala External API
-  version: 1.19.12
+  version: 1.19.13
   description: |
     imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-    **Sürüm:** 1.19.12 · **Son güncelleme:** 2026-12-26
+    **Sürüm:** 1.19.13 · **Son güncelleme:** 2026-12-26
 
     ## Auth
     Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -5336,7 +5336,10 @@ webhooks:
       summary: Kimlik doğrulama tamamlandı (KYC)
       description: |
         Bağımsız KYC doğrulaması terminal ve **başarılı** sonuca ulaştığında
-        tetiklenir. Payload PII taşımaz: TCKN, telefon ve kart görüntüleri
+        tetiklenir. `verified: true`, istenen bütün yöntemlerin olumlu sonuçlandığını
+        gösterir; resmî kimlik teyidi değildir. `id_card` adımı, karttaki ad ve
+        soyadın beyanla otomatik eşleşmesiyle ya da elle inceleme sonucunda olumlu
+        sonuçlanır. Payload PII taşımaz: TCKN, telefon ve kart görüntüleri
         webhook gövdesinde ASLA yer almaz. Yalnız doğrulama kimliği, kullanılan
         yöntemler ve adım sonuçları döner.
       requestBody:
